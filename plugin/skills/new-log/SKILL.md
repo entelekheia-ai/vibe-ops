@@ -13,8 +13,8 @@ Record **one attempt and its outcome**, so the next session does not spend the s
 same dead end. The narrative of a whole piece of work belongs to `project/adr/<id>-log.md` instead, and
 does not go here.
 
-One entry per trap, and there is no update mode: a trap that changes shape becomes a new entry, and the
-old one retires.
+**This is an event skill.** One entry per trap, and there is no update mode: a trap that changes shape
+becomes a new entry, and the old one retires.
 
 > **Prefer the MCP tool over the terminal.** This plugin ships its own `vibe-ops` MCP server
 > (`.claude-plugin/plugin.json`), so the verbs below are tools, and a tool returns its report as
