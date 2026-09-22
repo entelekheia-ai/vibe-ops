@@ -2,7 +2,6 @@
 name: authoring-readme
 description: Write or clean up a README — repo or package — as pure presentation and usage, not process history. Use when scaffolding a new repo/package, when editing or adding a section to a README that already exists, when one has drifted into a decision log or status narrative, or when the user asks to write/fix/review a README.
 argument-hint: "[path to package, default repo root]"
-effort: inherit
 paths:
   - "README.md"
   - "**/README.md"

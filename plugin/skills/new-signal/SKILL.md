@@ -2,7 +2,6 @@
 name: new-signal
 description: 'Turn one rule into a matched pair: the prose that steers the agent, the gate that enforces it, and the fixture proving the gate fires. Use when an instruction says "never do X" and nothing checks it, when a harness audit finds prose describing machinery, when a repeated review comment should become a check, when judging whether an existing gate covers everything a check it replaced did, or "/new-signal <the rule>". Creates one signal per run; it has no update mode — an existing gate is edited in place.'
 argument-hint: "<the rule, in one sentence>"
-effort: inherit
 ---
 
 # /new-signal — a rule, the gate that enforces it, and proof the gate works

@@ -2,7 +2,6 @@
 name: setup
 description: 'Bring a repository to a standard baseline, in one of two modes. "repo" is the born-organized baseline — single-package or npm-workspaces monorepo, English docs: the package/build baseline, a project/ governance skeleton, one directory per activated record type, governed by a path-scoped rule, the .agents/.claude rules bridge, a license, a docs/ Diátaxis skeleton, and the AGENTS.md config map. "harness" is the guide-and-sensor apparatus — a fragment directory composed into the governance runner, the manual entrypoint, the optional commit gate, the fixture convention, and the artifact path a signal reports through. Sets up or reconciles either; use when creating/bootstrapping a repo or package, when adding mechanical checks to one that only has prose, or when an existing repo has drifted — pass "audit" to report the gaps without writing.'
 argument-hint: "<repo|harness> [<repo-name>] [audit]"
-effort: inherit
 ---
 
 # /setup — a repo born organized, and a harness that can tell whether it worked
