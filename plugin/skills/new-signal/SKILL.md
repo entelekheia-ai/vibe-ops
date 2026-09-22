@@ -274,8 +274,11 @@ instead of the bug.
 
 ## Step 6 — Prove it green on the real repository, and handle the backlog
 
-Run the full gate. A guard that lands with a backlog of pre-existing violations is a guard someone turns
-off, so decide explicitly and say which:
+Run the full gate — **with the gate's population staged first** (`git add`, or `git add -N` for intent to
+add). The gate reads tracked files only, so an untracked population file makes the new gate report
+`skipped: nothing in this population` and the run reads as green for a detector that examined nothing.
+A guard that lands with a backlog of pre-existing violations is a guard someone turns off, so decide
+explicitly and say which:
 
 | The backlog is | Do |
 |---|---|
