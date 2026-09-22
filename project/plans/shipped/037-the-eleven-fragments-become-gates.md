@@ -19,7 +19,7 @@ vibe-ops-template: plan@3
 | Status | Shipped |
 | Created | 2026-08-23 |
 | Author | Danilo Borges |
-| Depends on | [Plan-035](../035-the-audience-boundary.md) |
+| Depends on | [Plan-035](./035-the-audience-boundary.md) |
 | Related | [RFC-0001](../../rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md), [Plan-022](../022-retiring-a-shell-fragment-its-port-has-replaced.md) |
 
 ---
@@ -292,7 +292,7 @@ this repository's own README explaining that distinction. `scope: "prose"` resto
 
 ## Related
 
-- [Plan-035](../035-the-audience-boundary.md) — the classification pass that decided which fragment belongs
+- [Plan-035](./035-the-audience-boundary.md) — the classification pass that decided which fragment belongs
   where, and the field that was removed in favour of this plan's package boundary.
 - [RFC-0001](../../rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md) — the gate/ops split, and the
   rule that a fragment is removed only once its port is shown to agree with it.

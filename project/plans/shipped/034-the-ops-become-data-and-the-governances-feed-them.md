@@ -60,7 +60,7 @@ the repository being run against; the literals' and guard's deletion; the resear
 
 ### Out of scope
 
-- The audience boundary (`portable`/`internal`) — [Plan-035](../035-the-audience-boundary.md).
+- The audience boundary (`portable`/`internal`) — [Plan-035](./035-the-audience-boundary.md).
 - A governance package shipping its own *gate* (executable code) — still deferred by RFC-0003.
 - npm publication of the packages (raised in Open questions; owned by the release train, not here).
 

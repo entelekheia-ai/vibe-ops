@@ -25,7 +25,7 @@ pluggable unit. Three plans shipped it; four carry what is left.
 | 030 | the type unit and the compositions derived from it | Shipped (Tracks 3–6 superseded by 033) | — |
 | 033 | one artifact, one governance package | Shipped | — |
 | 034 | [the ops become data, and the governances feed them](./shipped/034-the-ops-become-data-and-the-governances-feed-them.md) | Backlog | nothing |
-| 035 | [the audience boundary](035-the-audience-boundary.md) | Backlog | nothing (034 shipped) |
+| 035 | [the audience boundary](./shipped/035-the-audience-boundary.md) | Backlog | nothing (034 shipped) |
 | 031 | [ownership fragments, and the shaped class](./shipped/031-ownership-fragments-and-the-shaped-class.md) | Backlog | nothing |
 | 032 | [the ownership verb, and the configuration it writes](./shipped/032-the-ownership-verb-and-the-configuration-it-writes.md) | Shipped | — |
 | 036 | [the proxy grows](036-the-proxy-grows.md) | Backlog | nothing (opportunistic) |
