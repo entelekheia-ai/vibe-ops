@@ -58,7 +58,7 @@ composing surfaces, and the one defect that makes the acceptance count unreadabl
 ### Out of scope
 
 - Retiring shell fragments their ports replaced —
-  [Plan-022](../022-retiring-a-shell-fragment-its-port-has-replaced.md), unchanged.
+  [Plan-022](./022-retiring-a-shell-fragment-its-port-has-replaced.md), unchanged.
 - Porting the eleven fragments that have no gate, which Plan-022 also excludes. The classification
   changes the size of that backlog and the finding is recorded here, but the work is a later plan.
 

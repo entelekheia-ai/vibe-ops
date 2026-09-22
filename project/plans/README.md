@@ -48,7 +48,7 @@ field is meant to be born in the data form rather than added to the TypeScript s
 **3. Plan-036 — the proxy grows.** Opportunistic throughout: each track is small and independent, and
 Track 1 (package-exported snippets) is what finally empties `35-dogfooding-drift.sh`'s pair list.
 
-**Then** [Plan-022](022-retiring-a-shell-fragment-its-port-has-replaced.md) — retiring shell fragments
+**Then** [Plan-022](./shipped/022-retiring-a-shell-fragment-its-port-has-replaced.md) — retiring shell fragments
 their gates replaced is easier once 035 has classified every fragment's audience.
 
 ## Everything else

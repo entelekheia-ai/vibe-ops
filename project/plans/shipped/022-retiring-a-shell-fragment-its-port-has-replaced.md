@@ -16,7 +16,7 @@ vibe-ops-template: plan@3
 
 | Field | Value |
 |---|---|
-| Status | Backlog |
+| Status | Shipped |
 | Created | 2026-08-13 |
 | Author | Danilo Borges |
 
@@ -91,19 +91,30 @@ ask the same question.
 
 ## Tracks
 
-- [ ] **Track 1 — Write the bar.** The three conditions above, stated where the port-and-parity practice
+- [x] ~~**Track 1 — Write the bar.** The three conditions above, stated where the port-and-parity practice
       is already described, replacing the unmeasurable phrase wherever it appears. At the end the
       question "can this fragment go?" has an answer that does not depend on how long anyone has waited.
-      Acceptance: no document states the retirement condition in terms of elapsed time.
-- [ ] **Track 2 — Test the pair against a fixture.** Make the port fail on something built to break it,
+      Acceptance: no document states the retirement condition in terms of elapsed time.~~ *(Cut —
+      overtaken: this plan never started, and by the time work reached the subject, Plan-038 stated the
+      same three conditions directly in its own Design section — "Plan-022 wrote the bar for removing
+      one: parity must have run over a corpus wide enough to exercise the check, must never have reported
+      a divergence, and the port must fail on a fixture built to break it" — and applied them rather than
+      pointing back here.)*
+- [x] ~~**Track 2 — Test the pair against a fixture.** Make the port fail on something built to break it,
       and confirm the fragment fails on the same thing. At the end the agreement between them is evidence
       rather than a coincidence. Acceptance: a fixture exists on which both sides fail, and it runs with
-      the self-test.
-- [ ] **Track 3 — Retire the eligible fragment.** If Tracks 1 and 2 are satisfied, remove the fragment
+      the self-test.~~ *(Cut — overtaken: Plan-038 Track 3 built exactly this, generalised to all
+      seventeen fragments at once rather than the one this plan scoped — `check --self-test`'s `ports`
+      phase runs one shared, deliberately-broken fixture through both the shell runner and the ports,
+      proved live by disabling a detection line and watching the phase name it.)*
+- [x] ~~**Track 3 — Retire the eligible fragment.** If Tracks 1 and 2 are satisfied, remove the fragment
       and its parity entry, and record in this plan what the pair was for. At the end the check exists
       once. Acceptance: the check count drops by exactly one, the composed run stays green, and nothing
-      that the fragment caught is now uncaught — demonstrated on the Track 2 fixture.
-- [ ] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, and the check for
+      that the fragment caught is now uncaught — demonstrated on the Track 2 fixture.~~ *(Cut — overtaken:
+      Plan-038 Track 7 retired nine fragments under this same bar — "The nine whose ports met Plan-022's
+      bar are retired" is its own Track 7 text — plus a tenth, `nudge-behaviour`, on a by-hand comparison
+      accepted as equivalent evidence. The single fragment this plan scoped itself to was among the nine.)*
+- [x] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, and the check for
       whether the written bar makes any existing instruction about deferring retirement redundant. The
       plan file itself is kept.
 
@@ -144,13 +155,37 @@ Run from the repository root:
 
 ## Outcomes & Retrospective
 
-*Not yet started.*
+**Closed as overtaken; nothing in this plan's own scope was ever built, and that is the outcome.** No
+track here was started. [Plan-038](038-concluding-the-fragment-migration-and-the-measurement-that-l.md)
+restated this plan's three conditions in its own Design section and applied them directly to all
+seventeen fragments rather than the one this plan scoped itself to — its own Decision Log records the
+absorption explicitly: *"Plan-022's Track 3 — retiring the one eligible fragment — is absorbed here
+rather than run separately... This plan applies the same bar to all seventeen; running the singular track
+first would retire one fragment under machinery the other sixteen still lack."* Ten fragments are retired
+under that bar today (nine plus `nudge-behaviour`, by-hand); seven remain, inherited by
+[Plan-039](../039-the-ports-that-do-less-than-what-they-replaced.md), which restates the same bar again —
+"this plan closes gaps; the retirement itself applies Plan-022's bar, unchanged" — rather than replacing
+it a second time.
+
+Against the three goals: Goal 1 (an observable condition, not elapsed time) is met, in Plan-038's prose
+rather than this plan's Track 1. Goal 2 (the one eligible fragment retired or explicitly kept) is met —
+it was among the nine. Goal 3 (the next port inherits the bar rather than inventing a new phrase) is met
+most visibly: Plan-039 names this plan by number and reuses its bar verbatim rather than writing a fourth
+version of the same deferral. **The bar this plan designed survived; the plan that was supposed to apply
+it did not get there first.**
+
+What would reopen this plan rather than leaving it closed: nothing currently does. If a future port needs
+a condition these three do not cover, that is new design work belonging to whichever plan finds the gap,
+not a reason to reopen a closed record.
 
 ---
 
 ## Open questions
 
-- Whether the bar should also require the port to have run in a consumer repository and not only here.
-  The argument for is that the fragment's real job is in repositories that install this; the argument
-  against is that no mechanism currently reports what a consumer's run found, so the condition would be
-  unobservable in exactly the way this plan exists to remove.
+- ~~Whether the bar should also require the port to have run in a consumer repository and not only here.~~
+  **Still genuinely open — not answered by Plan-038 or Plan-039.** Both measured corpus width, divergence
+  and the fixture only inside this repository's own checkout; neither reports what a consumer's run
+  found. The argument for requiring it is unchanged (the fragment's real job is in repositories that
+  install this); the argument against is unchanged too (no mechanism currently reports a consumer's
+  result, so the condition would be unobservable in exactly the way this plan exists to remove). Left for
+  whichever plan next proposes a consumer-side signal, since neither plan that applied this bar built one.
