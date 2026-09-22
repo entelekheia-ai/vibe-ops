@@ -245,6 +245,14 @@ An input that violates the rule, plus **at least one decoy** — a near-miss fro
 fire. A fixture with only violations passes whether or not the check distinguishes anything, so the decoy
 is what gives the assertion meaning.
 
+**A decoy placed in the ops fixture is inert, so assert it somewhere that reads it.** `check --self-test`
+builds the fixture, runs the gate, and compares the rules it *expected* against the rules that fired —
+an unexpected finding is never inspected. So a decoy that wrongly fires adds its rule to the same set,
+leaves `missing` empty, and the run reports `ok`: the near-miss is written down and nothing asserts it.
+Put the decoy in a test beside the gate, asserting the finding **count** and the line each one landed on,
+and keep the ops fixture for what it does prove — that the gate still fires at all, from the composition
+a consumer runs.
+
 It goes in the owning ops's own entry (`fixture: { expect, files }`), extending the broken fixture that
 ops already builds rather than starting a second one — a fixture that lives beside the others is run by
 whoever runs them, and a private one is run by whoever remembers it. Assert the evidence string **this**
