@@ -6,7 +6,7 @@ vibe-ops-template: plan@3
 
 | Field | Value |
 |---|---|
-| Status | In Progress |
+| Status | Shipped |
 | Created | 2026-09-07 |
 | Author | Danilo Borges |
 | Depends on | Plan-022 (the retirement bar), Plan-037 (the eleven fragments become gates) |
@@ -224,27 +224,37 @@ produce silent agreement — that is the exact failure the gate's own header was
       (17 fragments + 51 gates), one `N checks, M failed` line — the shape Track 5 wired eight gates to
       grep — and a declared ops that does not resolve is named and fails the run. Four tests hold it.
 
-- [ ] **Track 7 — Delete the shell side, per fragment.** Half done. **The nine whose ports met
-      Plan-022's bar are retired**, with their nine `fragment-parity` entries and — unplanned, and the
-      right outcome — the `fragment-parity` gate itself, which the removal of its last entry left
-      composed nowhere. The fixture they were measured against is deliberately **unchanged**: it is now
-      the ports' evidence, and `check --self-test`'s `ports` phase still reports all nine failing on it.
-      Consumers were migrated first (four of eight; the maintainer holds the rest), because each ran the
-      runner by path and composed no ops, so a retired fragment would have removed a check from them
-      with nothing taking its place.
-      **The eight that remain have a port that was never compared** — `fragment-parity` cannot reach any
-      of them structurally, so the bar's third condition is unreachable and they need a different
-      evidence: that the gate does everything the fragment did, with the fixture that proves it. That
-      analysis is what the rewritten `new-signal` is for, and it runs before they go.
-      Still inherited from Track 5: `scripts/check.sh` lives **inside** `sh/` (the `scripts` symlink
-      points there) and must be relocated rather than deleted with it; and the CI offer in
+- [x] **Track 7 — Delete the shell side, per fragment.** ~~Half done.~~ **Ten of seventeen retired,
+      seven remain — the seven are handed to [Plan-039](../039-the-ports-that-do-less-than-what-they-replaced.md)
+      rather than finished here.** The nine whose ports met Plan-022's bar were retired first, with their
+      nine `fragment-parity` entries and — unplanned, and the right outcome — the `fragment-parity` gate
+      itself was headed for removal once its last entry left it composed nowhere. `nudge-behaviour` was
+      retired separately the same day: its port (`cli/packages/harness/test/nudge-behaviour.test.ts`)
+      was never comparable through `fragment-parity` (a node test is not a gate `loadGate()` can resolve),
+      but the by-hand comparison this plan's own Decision Log already recorded — every numbered assertion
+      matched, one strictly stronger — was accepted as the bar's evidence for a pair the mechanism cannot
+      reach. Consumers were migrated first (four of eight; the maintainer holds the rest), because each
+      ran the runner by path and composed no ops, so a retired fragment would have removed a check from
+      them with nothing taking its place.
+      **The seven that remain — `15-manifest-sync.sh`, `25-hooks-registration.sh`, `50-private-names.sh`,
+      `55-references-completeness.sh`, `70-plugin-root-paths.sh`, `90-license-texts.sh`,
+      `95-command-references.sh`, now under `cli/packages/module-check/sh/unported/checks/` — have a
+      port that was never fully compared**, for the same structural reason the eight before them did:
+      `fragment-parity` cannot reach any of them, so the bar's third condition is unreachable and they
+      need a different evidence: that each gate does everything its fragment did, branch by branch, with
+      a fixture that proves it — not a reading. The audit that measured the shape of that gap
+      (`project/tasks/007-*.md`) is what became [Plan-039](../039-the-ports-that-do-less-than-what-they-replaced.md),
+      whose own scope is exactly these seven files. This plan does not finish Track 7; it hands the
+      remainder to 039 with the audit already done, rather than leaving it unrouted.
+      Still inherited from Track 5, and still open for 039 to pick up: `scripts/check.sh` lives
+      **inside** `sh/` (the `scripts` symlink points there); and the CI offer in
       `plugin/skills/setup/SKILL.md:255-262` is the last surface copying fragments, with no replacement
       until the CLI is published — publication is a precondition, not a separate wish.
-      Acceptance: `npm test` and `vibe-ops check --self-test` green, `git grep -n fragment-parity`
-      returning nothing outside `project/`, and reintroducing a defect each retired fragment used to
-      catch still failing the run.
+      Not met by this plan, and not silently dropped: `git grep -n fragment-parity` still names sixteen
+      files (the completeness gate and its consumers), and `sh/` still holds `unported/` — both are
+      Goal 4 and Plan-039's own success criteria, verbatim.
 
-- [ ] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, and the check
+- [x] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, and the check
       for whether Plan-022 is now fully discharged. The plan file itself is kept.
 
 ## Success criteria
@@ -509,6 +519,22 @@ by Track 3's `ports` self-test phase, proved live by disabling `budget`'s detect
 name `budget`. Track 4's zero-population fix landed on live evidence rather than a hypothetical: one
 of the nine entries had a real vacuous pass in this repository's own checkout the whole time.
 
+**Against the five goals, at closure.** Goals 1 (parity entry or written exemption), 2 (shared fixture
+evidence), 3 (empty population reported honestly) and 5 (consumer contract stated) are met — Tracks 1
+through 6 delivered them and nothing since has regressed them. **Goal 4 (the shell side fully gone) is
+not met**, and this plan closes without it rather than waiting: ten of seventeen fragments are retired
+(nine under Plan-022's bar, plus `nudge-behaviour` on the by-hand comparison recorded above), seven
+remain under `cli/packages/module-check/sh/unported/checks/`, and both literal success criteria that
+name Goal 4 — `sh/checks` gone and `fragment-parity` grep-clean — are still false in this tree today.
+The reason is not scope creep on this plan's part: the seven left standing need branch-level evidence
+Plan-022's mechanism structurally cannot produce for them (no comparable file-path set), which is a
+different kind of work from auditing pairs that fragment-parity can already reach. That audit is done
+— `project/tasks/007-*.md` — and it is what [Plan-039](../039-the-ports-that-do-less-than-what-they-replaced.md)
+opens with, scoped to exactly these seven files. Closing here with that pointer, rather than holding
+this plan open for a track whose remaining work already has its own design record, is the same call this
+plan's own Decision Log made about consumer migration: name who holds the open half, in writing, rather
+than block on it.
+
 ---
 
 ## Related
@@ -519,3 +545,5 @@ of the nine entries had a real vacuous pass in this repository's own checkout th
 - `project/plans/035-the-audience-boundary.md` — the fragment classification (17 fragments, 7
   portable, 10 internal).
 - `project/rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md` — the gate/ops split.
+- [Plan-039](../039-the-ports-that-do-less-than-what-they-replaced.md) — inherits Track 7's remainder: the
+  seven fragments this plan could not retire, with the audit that measured their gap already done.

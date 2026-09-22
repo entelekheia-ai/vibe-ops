@@ -38,8 +38,9 @@ The three "don't do this or it breaks" invariants are in
   loads exactly when work touches those paths. Read the policy with
   `vibe-ops records norm --type instructions --facet policy --name surfaces --print`.
 - **The gate is `vibe-ops check`**, and since Plan-038 Track 6 it composes both halves — the shell
-  fragments still under `module-check/sh/checks/` and the TypeScript ops declared in `config.ops` — into
-  one `N checks, M failed` line, the same composition a consumer's `pre-commit` runs.
+  fragments still under `module-check/sh/unported/checks/` (seven remain; Plan-039 is retiring the rest)
+  and the TypeScript ops declared in `config.ops` — into one `N checks, M failed` line, the same
+  composition a consumer's `pre-commit` runs.
   `claude plugin validate . --strict` is the first-party check and reads the manifest and frontmatter
   schemas; this gate is the layer on top, never a replacement.
 - **Everything this plugin writes into a target repo is in English**, whatever language the conversation
