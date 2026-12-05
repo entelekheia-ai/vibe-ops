@@ -26,7 +26,7 @@ vibe-ops-template: rfc@2
 ## Summary
 
 The plugin stops resolving `vibe-ops` from `PATH`. It declares which releases of `@entelekheia/vibe-ops-cli`
-it supports — one major, from a minimum minor — and ships a committed shim, `plugin/bin/vibe-ops`, that every
+it supports — one major, from a minimum minor — and ships a committed shim, `plugin/scripts/vibe-ops`, that every
 hook and the MCP server call through `${CLAUDE_PLUGIN_ROOT}`. The shim runs a release installed into the
 plugin's data directory by an explicit install command, and it refuses, in one line naming that command,
 when none is installed. The CLI keeps releasing on its own schedule: a new minor inside the declared range
@@ -95,15 +95,21 @@ CLI cuts a major. A CLI release inside the range moves nothing in the plugin. Pl
 
 ### 3. The shim
 
-`plugin/bin/vibe-ops` is committed, never built. Every hook and the MCP server name it:
+`plugin/scripts/vibe-ops` is committed, never built. Every hook and the MCP server name it:
 
 ```json
-"command": "${CLAUDE_PLUGIN_ROOT}/bin/vibe-ops"
+"command": "${CLAUDE_PLUGIN_ROOT}/scripts/vibe-ops"
 ```
 
-Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` in both `command` and `args`, in hooks and in MCP server
-entries. A file under a plugin's `bin/` is also placed on the Bash tool's `PATH` while the plugin is enabled,
-so a `vibe-ops` typed in a session's Bash reaches the same shim, and through it the same CLI as the hooks.
+Claude Code's documentation states that `${CLAUDE_PLUGIN_ROOT}` is substituted in both `command` and `args`,
+in hooks and in MCP server entries. For an MCP server's `command` this is measured: `explosive-sandbox`
+starts its server that way. For a hook's `command` in exec form it is documented and not yet measured, and
+the implementation **MUST** measure it before the manifest moves.
+
+**Not `bin/`.** A file under a plugin's `bin/` is placed on the Bash tool's `PATH` while the plugin is
+enabled, which would make a `vibe-ops` typed in a session's Bash reach the same shim. The same directory
+keeps the plugin out of claude.ai and Cowork, which do not install a plugin that has one. This RFC keeps the
+plugin installable there and leaves the Bash `vibe-ops` to `PATH` (section 4); the trade is an open question.
 
 ```mermaid
 flowchart TD
@@ -122,8 +128,18 @@ flowchart TD
   W --> E2
 ```
 
+`built-from` (section 5) is what the check compares, not `state`, so a build from a tree with uncommitted
+changes is checked too.
+
 - **A hook never installs.** Hook timeouts are 10 to 30 seconds and two hooks run in parallel on the same
-  Bash call. When no release is installed, the shim exits at once with one line naming the install command.
+  Bash call. When no release is installed, the shim exits at once.
+- **A refusal never blocks the session.** Exit code `2` from a `PreToolUse` hook blocks the tool call, so a
+  shim refusing with it would stop every Bash call until someone installed the CLI. The shim never exits `2`
+  of its own accord. At SessionStart it prints the refusal in full — one line naming the install command —
+  where it reaches the session's context; in every other hook it exits `0` silently, so the line is said once
+  per session rather than once per Bash call. A hook whose job is to guard, such as `task-guard`, therefore
+  does not guard while no CLI is installed, and the SessionStart line says so. Started as `mcp`, the shim
+  exits non-zero with the same line, and the server does not come up.
 - **The override, `VIBE_OPS_CLI`,** names another binary — a linked working checkout, while changing the CLI
   itself. It skips the range check, because a working build is by definition ahead of every release, and it
   keeps the identity check in section 5.
@@ -173,14 +189,21 @@ ref:pkg:npm/%40entelekheia/vibe-ops-cli@0.2.0;state=git:<commit>
   names that same commit, so the two can be checked against each other.
 - **A build from a tree with uncommitted changes** declares `state=none`, which is the scheme's form for a
   state nobody captured, rather than a commit that does not describe it.
+- **Every build also prints `built-from: <commit>`**, the full 40-character commit its tree started from,
+  dirty or not, on a line of its own outside the identifier. It is not identity — a dirty tree is not that
+  commit — but it is what the staleness check compares with `git rev-parse HEAD` of the build's own source.
+  The commit is always full length, because the `git:` form admits 7 to 40 characters and a string
+  comparison needs one.
 - **The installed tree** is named as a population: the install record carries
   `over=sha256:<digest>`, the digest of every package in the lockfile written as
-  `ref:pkg:npm/<name>@<version>`, in lockfile order. Two machines with equal identifiers run the same tree.
+  `ref:pkg:npm/<name>@<version>`, in lockfile order. The record is an envelope in the scheme's sense, so it
+  also carries that member list under `sets.over`, and the digest of `sets.over` equals the qualifier. Two
+  machines with equal identifiers run the same tree.
 
 The shim compares identities as strings in canonical form, which the scheme defines as identity. It needs no
 library. The CLI, which emits them, depends on `@entelekheia/ref-id`.
 
-This is the check that would have caught the measured case: the override's `state=git` named a commit two
+This is the check that would have caught the measured case: the build's `built-from` named a commit two
 months behind the `HEAD` of the checkout it was built from.
 
 ### 6. One source of truth with the CI entrypoint
@@ -238,13 +261,13 @@ The order matters because the shim refuses what the CLI cannot yet state:
 1. The CLI: the build stamp and `--version --ref`, with `@entelekheia/ref-id` as a dependency.
 2. The CLI: the semantic-versioning sentence of section 1 in `cli/AGENTS.md`, and the gate of section 7.
 3. The plugin: `plugin/cli.json`, the shim and the install command; `hooks.json` and `plugin.json` move to
-   `${CLAUDE_PLUGIN_ROOT}/bin/vibe-ops`; `plugin/AGENTS.md` loses the unversioned `npm i -g` line.
+   `${CLAUDE_PLUGIN_ROOT}/scripts/vibe-ops`, once the hook substitution is measured; `plugin/AGENTS.md` loses the unversioned `npm i -g` line.
 4. RFC-0013's action reads `plugin/cli.json`.
 
 ## Open Questions
 
 - **The shim's language.** A hook in exec form needs a real executable, and on Windows an `sh` script is not
-  one. A Node script started as `node ${CLAUDE_PLUGIN_ROOT}/bin/vibe-ops.mjs` runs wherever the CLI can,
+  one. A Node script started as `node ${CLAUDE_PLUGIN_ROOT}/scripts/vibe-ops.mjs` runs wherever the CLI can,
   because the CLI already requires Node, and it can parse a caret range without a hand-written semver in
   `sh`. The cost is a Node start on every hook call before the CLI's own.
 - **linux-arm64.** `tree-sitter-markdown@0.3.2` and its peer `tree-sitter@0.21.1` ship no prebuilt binary for
@@ -255,8 +278,13 @@ The order matters because the shim refuses what the CLI cannot yet state:
   The alternative is a check at MCP start that only reports a newer release in range, never installs it.
 - **The install command's name and surface**: a skill, or a command file like `explosive-sandbox`'s
   `setup`.
-- **First run offline**, with an empty npm cache: the install fails with `ENOTCACHED`. Whether the shim should
-  then fall back to a `vibe-ops` on `PATH` that satisfies the range, or refuse.
+- **A CLI already on `PATH`.** On the day this lands, every machine with a valid global install sees its
+  hooks go quiet until the install command runs, and a first run offline with an empty npm cache cannot
+  install at all (`ENOTCACHED`). Both ask the same question: whether the shim falls back to a `vibe-ops` on
+  `PATH` whose identity satisfies the range, saying so at SessionStart, or refuses.
+- **`bin/` or not.** Placing the shim under `plugin/bin/` would give a session's Bash the same CLI as the
+  hooks, and would keep the plugin out of claude.ai and Cowork. Whether the plugin is meant to reach those
+  surfaces decides it.
 - **Uninstall deletes the data directory**, and with it the installed CLI, unless `--keep-data` is given. A
   reinstall then needs a network.
 
@@ -266,8 +294,7 @@ The order matters because the shim refuses what the CLI cannot yet state:
   the CLI must be free to release; the plugin declares the minors it supports within one major.
 - **`0.y` counts as the major below `1.0.0`**, as npm's caret already reads it, so the rule holds without
   forcing a `1.0`.
-- **The maintainer's development machine runs the newest released CLI**, through the tracking mode, rather
-  than a linked working checkout; the override stays for changing the CLI itself.
+- **The maintainer's development machine runs the newest released CLI.**
 
 ## Related
 
