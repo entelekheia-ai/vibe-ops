@@ -19,3 +19,7 @@ vibeops.config.local.json
 # Local symlink, never committed — the real fix is those repos moving to the CLI.
 /scripts
 /sh
+
+# Written by Claude Code when it loads the plugin's hooks module (types for the editor): never committed.
+plugin/.claude-plugin/types/
+plugin/tsconfig.json

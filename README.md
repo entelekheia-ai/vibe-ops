@@ -46,7 +46,7 @@ remembers.
 ## Install
 
 **Both halves, and the order does not matter — but neither half works alone.** The plugin's MCP server
-starts as `vibe-ops mcp` and seven of its nine hook registrations invoke `vibe-ops` by name, so a machine
+starts as `vibe-ops mcp` and all nine of its hook registrations invoke `vibe-ops` by name, so a machine
 with only the plugin gets loud failures rather than a quiet degradation.
 
 ```bash
@@ -127,6 +127,11 @@ The same check can guard your commits: `setup harness` installs a `pre-commit` t
 **That gate needs the `vibe-ops` CLI on your `PATH`** — it is what composes the checks, so a machine
 without it gets a refusal rather than a commit that was never checked. Nothing is copied into your
 repository to make this work, and nothing goes stale.
+
+In a repository with a `vibeops.config` of its own, the gate also runs once at the end of every turn, so
+the agent sees what it broke before you do. The result stays on screen: a `vibe-ops` pane groups the
+findings by check, the status line reads `vibe-ops: ok · 5 warnings` or `vibe-ops: 2 failures`, and a
+failing check puts a row above the prompt. `/vibe-ops-status` opens the pane and runs the gate again.
 
 ## Requirements
 
