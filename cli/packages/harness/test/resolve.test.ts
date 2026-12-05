@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, chmod } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, chmod, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -52,6 +52,34 @@ test("resolve: an absolute core.hooksPath outside the repository is found and pr
   assert.equal(resolved.hook.present, true);
   assert.equal(path.isAbsolute(resolved.hook.path), false, `a resolution never prints an absolute path: ${resolved.hook.path}`);
   assert.ok(resolved.hook.path.startsWith(".."), resolved.hook.path);
+});
+
+test("resolve: a symlinked pre-commit is named as the hook, never as its target", async () => {
+  const root = await repo();
+  await hook(root, "real");
+  await mkdir(path.join(root, ".githooks"));
+  await symlink(path.join("..", "real", "pre-commit"), path.join(root, ".githooks", "pre-commit"));
+  spawnSync("git", ["-C", root, "config", "core.hooksPath", path.join(root, ".githooks")]);
+
+  const resolved = resolveHarness(root, {});
+  assert.deepEqual([resolved.hook.present, resolved.hook.path], [true, path.join(".githooks", "pre-commit")]);
+});
+
+test("resolve: a leading ~ in core.hooksPath is expanded to the home directory, as git does", async () => {
+  const home = await mkdtemp(path.join(tmpdir(), "vibeops-harness-home-"));
+  await hook(home, "hooks");
+  const root = await repo();
+  spawnSync("git", ["-C", root, "config", "core.hooksPath", "~/hooks"]);
+
+  const saved = process.env.HOME;
+  process.env.HOME = home;
+  try {
+    const resolved = resolveHarness(root, {});
+    assert.equal(resolved.hook.present, true, resolved.hook.path);
+    assert.equal(resolved.hooksPath, "~/hooks", "HOOKS_PATH prints the value as written, never the expanded home");
+  } finally {
+    process.env.HOME = saved;
+  }
 });
 
 // #71 — the loader accepts `.ts`, `.mjs` and `.js`; resolve checked only `.ts` and reported a configured

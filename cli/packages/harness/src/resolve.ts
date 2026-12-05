@@ -13,6 +13,7 @@
 import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { DECLARED_CONFIG_FILENAMES, LOCAL_CONFIG_FILENAMES, MANAGED_FILENAME, STATE_FILENAME } from "@entelekheia/vibe-ops-core";
 import type { VibeOpsConfig } from "@entelekheia/vibe-ops-core";
 
@@ -59,11 +60,14 @@ function firstSurface(repoRoot: string, candidates: readonly string[]): Surface 
  * `core.hooksPath` may be absolute — Claude Code writes the main checkout's absolute `.githooks` when it
  * creates a worktree — and joining an absolute path onto the root a second time named a file that never
  * exists (#46). Resolved, then reported relative to the root, `..` included when it lies outside: a
- * resolution never prints an absolute path. Both sides are realpath-ed, because a temporary directory on
- * macOS reaches git as `/private/var` and the caller as `/var`.
+ * resolution never prints an absolute path. The root and the hooks DIRECTORY are realpath-ed, because a
+ * temporary directory on macOS reaches git as `/private/var` and the caller as `/var`; the hook file
+ * itself is not, so a symlinked `pre-commit` is named as the hook rather than as its target.
  */
 function hookSurface(repoRoot: string, hooksDir: string): Surface {
-  const absolute = path.resolve(repoRoot, hooksDir, "pre-commit");
+  // A leading `~` is expanded here, as git does when it reads `core.hooksPath` — and only here, so that
+  // `HOOKS_PATH` keeps printing the value as written rather than the home directory it expands to.
+  const dir = path.resolve(repoRoot, hooksDir.replace(/^~(?=\/|$)/, homedir()));
   const real = (p: string): string => {
     try {
       return realpathSync(p);
@@ -71,8 +75,10 @@ function hookSurface(repoRoot: string, hooksDir: string): Surface {
       return p;
     }
   };
-  const rel = path.relative(real(repoRoot), existsSync(absolute) ? real(absolute) : path.join(real(path.dirname(absolute)), "pre-commit"));
-  return { path: rel, present: existsSync(absolute) };
+  return {
+    path: path.relative(real(repoRoot), path.join(real(dir), "pre-commit")),
+    present: existsSync(path.join(dir, "pre-commit")),
+  };
 }
 
 function markdownCount(dir: string): string | undefined {
