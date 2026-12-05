@@ -29,7 +29,7 @@
     "node": ">=22.18"
   },
   "dependencies": {
-    "@clack/prompts": "^1.7.0",
+    "@clack/prompts": "^1.9.0",
     "@entelekheia/governance-adr": "^0.1.1",
     "@entelekheia/governance-base": "^0.2.0",
     "@entelekheia/governance-classification": "^0.2.0",
@@ -53,7 +53,7 @@
     "@entelekheia/vibe-ops-module-ownership": "^0.1.1",
     "@entelekheia/vibe-ops-module-records": "^0.2.0",
     "@entelekheia/vibe-ops-module-setup": "^0.2.0",
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^3.25.0"
   },
   "devDependencies": {
