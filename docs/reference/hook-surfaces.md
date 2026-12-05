@@ -191,6 +191,23 @@ The file's top-level `description` states how many **shipped `.sh` scripts** are
 `25-hooks-registration.sh` checks that number against the registrations. A `command: "vibe-ops"` entry
 ships no script and does not count toward it.
 
+### `plugin/hooks/status.tsx` — the status module, beside the command hooks
+
+The same `hooks.json` names one hooks module under `"modules"`, the Claude Code extension point for code
+that draws in the interface rather than answering a hook's stdin. It adds a pane and the
+`/vibe-ops-status` command, a status line entry, a band above the prompt when a check fails, and a note
+under an Edit/Write row whose file has a finding. Its state contract is `plugin/types/index.d.ts`, named
+by `"types"` in `plugin.json`; its tests run with `claude plugin test plugin`.
+
+It holds no policy of its own. Its data is the text `check-global` writes: at `Stop` it reads the hook's
+output from the event's result instead of running the gate a second time, and when it needs a run of its
+own (session start, the command, "Run again", a `Stop` whose output did not arrive) it runs
+`vibe-ops hook check-global` with the same payload — so a repository with no `vibeops.config` of its own
+gets no output and the module stays silent there too. The one overlap is the first turn: the reading
+taken at session start may still be running when that turn's `Stop` runs the hook. It does not re-run after each edit, for the
+reasons `check-global` gives for running at `Stop`. Without `vibe-ops` on `PATH` it shows the install
+recipe instead of a status.
+
 ### A skill's `hooks:` frontmatter — installed while the skill is active
 
 ```yaml
@@ -210,7 +227,7 @@ that was never invoked installs no hook. `25-hooks-registration.sh` validates th
 
 ## `plugin/hooks/` ships no shell
 
-Every registration names `vibe-ops`. The last two scripts became the `plan-progress` and
+Every command registration names `vibe-ops`, and the one hooks module runs nothing else. The last two scripts became the `plan-progress` and
 `session-cleanup` surfaces above, which is what makes the plugin a binding and nothing else: a second
 agent host registers the same commands against the same CLI, copying no script.
 
@@ -233,6 +250,6 @@ printf '{"tool_input":{"file_path":"'"$PWD"'/AGENTS.md"}}'            | vibe-ops
 ```
 
 `claude --plugin-dir <this tree>` is the loop for a real session; it bypasses the versioned install cache,
-which under the release freeze never refreshes itself. A headless `claude -p` run **does not deliver a
-`Stop` hook**, and each `-p` invocation ends its session, so session-scoped behaviour has to be exercised
+which under the release freeze never refreshes itself. A headless `claude -p` run delivers a `Stop` hook
+on claude-code@2.1.323 (measured 2026-12-05; it did not on 2.1.221), and each `-p` invocation ends its session, so session-scoped behaviour has to be exercised
 in a real session or against fixtures.

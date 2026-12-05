@@ -120,7 +120,8 @@ Then run it in a **real session**: `claude --plugin-dir <this tree>`. That bypas
 cache, which under the release freeze never refreshes itself, so a change made here reaches an installed
 plugin only after an uninstall/install cycle.
 
-**A headless `claude -p` run does not deliver a `Stop` hook**, and each `-p` invocation ends its session —
+**A headless `claude -p` run delivers a `Stop` hook on claude-code@2.1.323** (measured 2026-12-05; it did not
+on 2.1.221), and each `-p` invocation ends its session —
 so `SessionEnd` clears per-session state and every resumed turn arrives as a *first* event. Session-scoped
 behaviour is exercised in a real session, or against fixtures the way
 [`nudge-behaviour.test.ts`](../../cli/packages/harness/test/nudge-behaviour.test.ts) does.

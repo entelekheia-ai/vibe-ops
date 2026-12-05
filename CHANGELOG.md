@@ -14,6 +14,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added — the gate's status, drawn beside the conversation
+
+- **A status module ships with the plugin** (`plugin/hooks/status.tsx`, named under `modules` in
+  `hooks/hooks.json`): a pane and the `/vibe-ops-status` command, a status line entry, a band above the
+  prompt when a check fails, and a note under an Edit/Write row whose file has a finding. It reads the
+  output of the plugin's own `check-global` Stop hook instead of running the gate again at the end of a
+  turn, and it runs that same hook when it needs a reading of its own (session start, the command, "Run
+  again"; the session-start reading can overlap the first turn's `Stop`) — a repository with no `vibeops.config` of its own
+  stays silent, exactly as the hook does. Without `vibe-ops` on `PATH` it shows the install recipe.
+
 ## [0.10.0] — 2026-09-08
 
 ### Changed — the CLI is on npm, so the install recipe stops asking for a checkout
