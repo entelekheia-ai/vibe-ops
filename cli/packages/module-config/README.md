@@ -28,7 +28,7 @@ npm i -g @entelekheia/vibe-ops-cli
 ```
 $ vibe-ops config get artifactDir
 artifactDir = ".git/gate-artifacts"
-origin: declared:/Users/danilo/Development/entelekheia/vibe-ops/vibeops.config.ts
+origin: declared:<repo>/vibeops.config.ts
 ```
 
 ```bash
