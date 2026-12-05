@@ -1,5 +1,16 @@
 # @entelekheia/governance-knowledge
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [6fa7014]
+- Updated dependencies [1e961e8]
+- Updated dependencies [b542c32]
+- Updated dependencies [f63f349]
+  - @entelekheia/vibe-ops-core@0.3.0
+  - @entelekheia/governance-base@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

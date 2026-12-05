@@ -1,5 +1,61 @@
 # @entelekheia/vibe-ops-harness
 
+## 0.3.0
+
+### Minor Changes
+
+- ff66955: `harness status` reads this repository's own templates, not only the promulgation receipt
+
+  `config.harness.applied` is a receipt, and a repository whose templates arrived any other way — scaffolded,
+  copied, or written by hand — has none. `harness status` bailed on that absence and answered `behind: []`,
+  which reads as clean. So did the `SessionStart` hook, which shares the comparison.
+
+  The generator is now read off disk alongside the receipt, through the repository's own
+  `records.templates` declaration or the first `project/templates/<type>.md` present. The receipt still wins
+  where both answer: a template newer than the receipt is a promulgation in flight, not a finding.
+
+  Measured across a nine-repository workspace on 2026-09-26: of six repositories reporting the empty answer,
+  three had a drifted or unstamped generator. One was authoring `plan@0.1` records the day before, against a
+  `plan@3` norm, with its `template-version` gate reporting `ok, 12 examined` — correctly, because that
+  gate's ruler is the local template by design. Nothing else compared the ruler to the norm.
+
+  A finding now says which reading it came from, because the repair differs: a `promulgated` entry means the
+  records are behind and `/vibe-ops:migrate` converts them, while a `template` entry means every record
+  produced from now on is born behind, so the template is replaced first.
+
+  A template that exists and declares no orderable version is reported apart from one that is behind, and is
+  never resolved to a number — including the pre-integer spelling (`plan@0.1`), which is reported as the
+  declaration it is rather than as declaring nothing.
+
+  **Precision is unchanged for a repository this norm does not govern.** A type with no template file and no
+  receipt still says nothing, and an undeclared template is reported only for a type the installed norm
+  actually ships — this reading runs at the start of every session in every repository the operator opens.
+
+### Patch Changes
+
+- c99689d: The scaffolded `scripts/checks/_run.sh` states the real reason it runs `vibe-ops check --verbose`: the
+  composition listing its "your fragments were composed" check reads appears only under `--verbose`. The
+  comment it replaces said the totals line is printed only there, which stopped being true when the CLI
+  began printing that line bare in every mode. Comment only; the script behaves as before.
+- 6fa7014: `harness resolve` now finds the commit hook when `core.hooksPath` is absolute, and reports a configuration written as `vibeops.config.mjs` or `.js`.
+
+  - An absolute `core.hooksPath`, which Claude Code writes when it creates a worktree, was joined onto the repository root a second time, so `HOOK=(none)` was printed for a hook that runs on every commit ([#46](https://github.com/entelekheia-ai/vibe-ops/issues/46)). The path is now resolved and printed relative to the root, with `..` when the hook lives outside it.
+  - `CONFIG` and `CONFIG_LOCAL` checked only the `.ts` name while the loader also reads `.mjs` and `.js` ([#71](https://github.com/entelekheia-ai/vibe-ops/issues/71)). `resolve` now reads the loader's own candidate lists, which core exports as `DECLARED_CONFIG_FILENAMES` and `LOCAL_CONFIG_FILENAMES`.
+
+- Updated dependencies [6fa7014]
+- Updated dependencies [1e961e8]
+- Updated dependencies [eb3e292]
+- Updated dependencies [b542c32]
+- Updated dependencies [b85cc13]
+- Updated dependencies [f63f349]
+  - @entelekheia/vibe-ops-core@0.3.0
+  - @entelekheia/vibe-ops-gates@0.3.0
+  - @entelekheia/vibe-ops-module-check@0.2.0
+  - @entelekheia/governance-base@0.3.0
+  - @entelekheia/vibe-ops-agents-md@0.1.2
+  - @entelekheia/vibe-ops-for-vibe-ops@0.1.2
+  - @entelekheia/vibe-ops-governance@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
