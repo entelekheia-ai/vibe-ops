@@ -10,14 +10,15 @@
 // through it would mean one function with two disjoint output sets selected by a discriminant — which is
 // the coupling Track 1 removed, wearing the costume of the convergence it created.
 
-import { existsSync, lstatSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { MANAGED_FILENAME, STATE_FILENAME } from "@entelekheia/vibe-ops-core";
+import { homedir } from "node:os";
+import { DECLARED_CONFIG_FILENAMES, LOCAL_CONFIG_FILENAMES, MANAGED_FILENAME, STATE_FILENAME } from "@entelekheia/vibe-ops-core";
 import type { VibeOpsConfig } from "@entelekheia/vibe-ops-core";
 
 export interface Surface {
-  /** Repository-relative, always — a resolution that printed an absolute path would leak one machine. */
+  /** Repository-relative, always (`..` when a hook lives outside) — an absolute path would leak one machine. */
   readonly path: string;
   readonly present: boolean;
   /** What is there, when the count is the interesting part: rules in a directory, symlinks in a bridge. */
@@ -49,6 +50,37 @@ function surface(repoRoot: string, rel: string, detail?: (absolute: string) => s
   return { path: rel, present, detail: present ? detail?.(absolute) : undefined };
 }
 
+/** The first candidate the loader would read, or the first one named when none is there (#71). */
+function firstSurface(repoRoot: string, candidates: readonly string[]): Surface {
+  const found = candidates.find((name) => existsSync(path.join(repoRoot, name)));
+  return surface(repoRoot, found ?? candidates[0]!);
+}
+
+/**
+ * `core.hooksPath` may be absolute — Claude Code writes the main checkout's absolute `.githooks` when it
+ * creates a worktree — and joining an absolute path onto the root a second time named a file that never
+ * exists (#46). Resolved, then reported relative to the root, `..` included when it lies outside: a
+ * resolution never prints an absolute path. The root and the hooks DIRECTORY are realpath-ed, because a
+ * temporary directory on macOS reaches git as `/private/var` and the caller as `/var`; the hook file
+ * itself is not, so a symlinked `pre-commit` is named as the hook rather than as its target.
+ */
+function hookSurface(repoRoot: string, hooksDir: string): Surface {
+  // A leading `~` is expanded here, as git does when it reads `core.hooksPath` — and only here, so that
+  // `HOOKS_PATH` keeps printing the value as written rather than the home directory it expands to.
+  const dir = path.resolve(repoRoot, hooksDir.replace(/^~(?=\/|$)/, homedir()));
+  const real = (p: string): string => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return p;
+    }
+  };
+  return {
+    path: path.relative(real(repoRoot), path.join(real(dir), "pre-commit")),
+    present: existsSync(path.join(dir, "pre-commit")),
+  };
+}
+
 function markdownCount(dir: string): string | undefined {
   const files = readdirSync(dir).filter((name) => name.endsWith(".md"));
   return `${files.length} rule(s)`;
@@ -78,11 +110,11 @@ export function resolveHarness(repoRoot: string, config: VibeOpsConfig): Resolve
     root: repoRoot,
     rules: surface(repoRoot, ".agents/rules", markdownCount),
     bridge: surface(repoRoot, ".claude/rules", bridgeDetail),
-    hook: surface(repoRoot, path.join(hooksPath === ".git/hooks" ? ".githooks" : hooksPath, "pre-commit")),
+    hook: hookSurface(repoRoot, hooksPath === ".git/hooks" ? ".githooks" : hooksPath),
     entrypoint: surface(repoRoot, "scripts/check.sh"),
     runner: surface(repoRoot, "scripts/checks/_run.sh"),
-    config: surface(repoRoot, "vibeops.config.ts"),
-    configLocal: surface(repoRoot, "vibeops.config.local.ts"),
+    config: firstSurface(repoRoot, DECLARED_CONFIG_FILENAMES),
+    configLocal: firstSurface(repoRoot, LOCAL_CONFIG_FILENAMES),
     managed: surface(repoRoot, MANAGED_FILENAME),
     state: surface(repoRoot, STATE_FILENAME, () => "leave — retired, never read; the next harness sync moves its map into the managed file and deletes it"),
     artifactDir: config.artifactDir,

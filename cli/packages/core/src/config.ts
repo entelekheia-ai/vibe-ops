@@ -49,6 +49,13 @@ const FILENAMES = [
 const LOCAL_FILENAME_COUNT = 3;
 
 /**
+ * The two halves of `FILENAMES`, in the loader's own first-match order, for a reader that reports which
+ * file is there (`harness resolve`) — so that it names the file the loader reads, never a fixed `.ts`.
+ */
+export const LOCAL_CONFIG_FILENAMES: readonly string[] = FILENAMES.slice(0, LOCAL_FILENAME_COUNT);
+export const DECLARED_CONFIG_FILENAMES: readonly string[] = FILENAMES.slice(LOCAL_FILENAME_COUNT);
+
+/**
  * The `managed` layer (RFC-0004 §1) — the one config file this tooling WRITES, as opposed to reads.
  * Promulgation records what it applied to a clone, and that has to land somewhere a program can edit
  * without rewriting a person's file: `local` and `declared` are executable, and a program editing
