@@ -66,6 +66,11 @@ export default {
     publishing: "./.vibe-ops/ops.json",
   },
   settings: {
+    // Empty on purpose: it re-arms every exposure check a config above this repository may have
+    // disabled. This repository is public, so a machine path or a private name in a tracked file is a
+    // leak here even where an enclosing private workspace declares itself exempt. A nearer layer wins
+    // the key, so this ledger is what keeps the local run as strict as CI, which has no outer config.
+    exposure: { disabled: {} },
     // A shipped template's content is written to resolve in the *target* repository, never this one —
     // a link, or a `[[memory-slug]]`-shaped placeholder, inside plugin/skills/*/templates/ is not this
     // repository's to judge. Declared once here rather than duplicated inside each gate that would
