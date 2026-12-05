@@ -544,3 +544,17 @@ test("Track 5 (Plan-032) over MCP: ownership get/list/set answer through the str
   assert.notEqual(noReason.exitCode, 0);
   assert.match(String(noReason.summary), /--reason/);
 });
+
+// The published contract declares closed input. Under Zod 3 the SDK's converter emitted
+// `additionalProperties: false` for the bare shape on its own; under Zod 4 the same shape converts with
+// no `additionalProperties` at all, and the whole suite stayed green while every tool loosened what it
+// advertised. A client generating calls from the schema reads this field, so it is asserted here. What
+// happens to an undeclared key at run time (stripped) is unchanged, and the test above relies on it.
+test("every tool's input schema declares additionalProperties: false", async () => {
+  const c = await client(BUILTINS);
+  const { tools } = await c.listTools();
+  assert.equal(tools.length, BUILTINS.length);
+  for (const tool of tools) {
+    assert.equal(tool.inputSchema.additionalProperties, false, `${tool.name} advertises open input`);
+  }
+});

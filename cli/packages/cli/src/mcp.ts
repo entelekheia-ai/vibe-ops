@@ -145,7 +145,13 @@ export async function buildServer(moduleNames: readonly string[]): Promise<McpSe
 
     server.registerTool(
       id,
-      { title: id, description: summary, inputSchema: shapeFor(plugin) },
+      // An object carrying `additionalProperties: false` as metadata, not the bare shape. The SDK wraps a
+      // bare shape in `z.object`, and under Zod 4 that converts to a JSON Schema with no
+      // `additionalProperties` at all, so every tool would advertise open input. Zod 3's converter emitted
+      // `false` for the same shape. `z.strictObject` would publish it too, but it also turns an unknown
+      // key from dropped into refused, ahead of `runModule` and its refusals that name the flag. The
+      // metadata changes only what is advertised: an unknown key is still stripped, as before.
+      { title: id, description: summary, inputSchema: z.object(shapeFor(plugin)).meta({ additionalProperties: false }) },
       async (input: Record<string, unknown>) => {
         const { repo, command, args, confirm, ...rest } = input;
         const lines: string[] = [];
