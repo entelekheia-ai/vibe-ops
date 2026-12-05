@@ -2,7 +2,6 @@
 name: new-signal
 description: 'Turn one rule into a matched pair: the prose that steers the agent, the gate that enforces it, and the fixture proving the gate fires. Use when an instruction says "never do X" and nothing checks it, when a harness audit finds prose describing machinery, when a repeated review comment should become a check, when judging whether an existing gate covers everything a check it replaced did, or "/new-signal <the rule>". Creates one signal per run; it has no update mode — an existing gate is edited in place.'
 argument-hint: "<the rule, in one sentence>"
-effort: inherit
 ---
 
 # /new-signal — a rule, the gate that enforces it, and proof the gate works
@@ -245,6 +244,14 @@ An input that violates the rule, plus **at least one decoy** — a near-miss fro
 fire. A fixture with only violations passes whether or not the check distinguishes anything, so the decoy
 is what gives the assertion meaning.
 
+**A decoy placed in the ops fixture is inert, so assert it somewhere that reads it.** `check --self-test`
+builds the fixture, runs the gate, and compares the rules it *expected* against the rules that fired —
+an unexpected finding is never inspected. So a decoy that wrongly fires adds its rule to the same set,
+leaves `missing` empty, and the run reports `ok`: the near-miss is written down and nothing asserts it.
+Put the decoy in a test beside the gate, asserting the finding **count** and the line each one landed on,
+and keep the ops fixture for what it does prove — that the gate still fires at all, from the composition
+a consumer runs.
+
 It goes in the owning ops's own entry (`fixture: { expect, files }`), extending the broken fixture that
 ops already builds rather than starting a second one — a fixture that lives beside the others is run by
 whoever runs them, and a private one is run by whoever remembers it. Assert the evidence string **this**
@@ -267,8 +274,11 @@ instead of the bug.
 
 ## Step 6 — Prove it green on the real repository, and handle the backlog
 
-Run the full gate. A guard that lands with a backlog of pre-existing violations is a guard someone turns
-off, so decide explicitly and say which:
+Run the full gate — **with the gate's population staged first** (`git add`, or `git add -N` for intent to
+add). The gate reads tracked files only, so an untracked population file makes the new gate report
+`skipped: nothing in this population` and the run reads as green for a detector that examined nothing.
+A guard that lands with a backlog of pre-existing violations is a guard someone turns off, so decide
+explicitly and say which:
 
 | The backlog is | Do |
 |---|---|

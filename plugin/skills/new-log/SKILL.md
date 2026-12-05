@@ -2,7 +2,6 @@
 name: new-log
 description: Write one entry into project/log/ — a trap someone would otherwise hit again, recorded as what was attempted and what happened, addressed by the path where it recurs. Use when closure routes a Surprises entry that names a file, folder or package; when a dead end is found outside a task; or when anything is being written under project/log/.
 argument-hint: "[slug]"
-effort: inherit
 paths:
   - "project/log/*.md"
   - "**/project/log/*.md"
@@ -14,8 +13,8 @@ Record **one attempt and its outcome**, so the next session does not spend the s
 same dead end. The narrative of a whole piece of work belongs to `project/adr/<id>-log.md` instead, and
 does not go here.
 
-One entry per trap, and there is no update mode: a trap that changes shape becomes a new entry, and the
-old one retires.
+**This is an event skill.** One entry per trap, and there is no update mode: a trap that changes shape
+becomes a new entry, and the old one retires.
 
 > **Prefer the MCP tool over the terminal.** This plugin ships its own `vibe-ops` MCP server
 > (`.claude-plugin/plugin.json`), so the verbs below are tools, and a tool returns its report as

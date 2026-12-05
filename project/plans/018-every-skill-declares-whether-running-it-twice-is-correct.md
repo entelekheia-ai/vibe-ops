@@ -96,10 +96,15 @@ a pass is the kind of guard that reports a clean tree because it stopped looking
       any reference that repeats the description requirement so that the written rule and the practice
       agree. At the end no document requires something the codebase deliberately does not do. Acceptance:
       grepping for the description requirement finds only the amended statement.
-- [ ] **Track 2 — Declare the three that do not.** Three skills state their kind nowhere: the migration
-      skill, the log-entry skill and the migration-note skill. Each gains the same opening declaration
-      the other eight carry, linking the convergence policy rather than restating it. At the end all
-      eleven declare. Acceptance: the check from Track 3 reports nothing.
+- [ ] **Track 2 — Declare the three that do not.** ~~Three skills state their kind nowhere: the migration
+      skill, the log-entry skill and the migration-note skill.~~ Re-measured 2026-09-22: the migration
+      skill (`migrate`) and the migration-note skill (`new-migration`) already carry a "**Kind:**"
+      declaration — added by other work, not by this track — leaving only the log-entry skill
+      (`new-log`) genuinely undeclared. That one gained "**This is an event skill.**", the phrasing the
+      majority of skills already use. Left unchecked: **the two divergent phrasings this track was
+      supposed to settle on one of (Track 1) still coexist**, and this track's own acceptance criterion —
+      "the check from Track 3 reports nothing" — cannot be evaluated, because Track 3 does not exist in
+      this repository. See the Decision Log entry below for what was and was not done, and why.
 - [ ] **Track 3 — Check it, and prove the check fails.** A sensor that requires the declaration near the
       top of each skill, plus a fixture asserting it fires on a skill that omits it. At the end adding a
       skill without a declaration fails the gate. Acceptance: removing the declaration from any one skill
@@ -143,9 +148,45 @@ Run from the repository root:
   decision record is the judgement, and it stays here.
   Date / Author: 2026-08-13 / Danilo Borges
 
+- Decision: re-measured 2026-09-22 rather than closed, after a closure pass found the tree does not match
+  what a quick survey of `vibe-ops check`'s output suggested.
+  Rationale: `vibe-ops check` run from inside this repository, in this workspace, reports a `kind-undeclared`
+  warning that looks exactly like this plan's own Track 3 sensor — but it is not one. It comes from
+  `@entelekheia/vo-plugin-skill`, a package that lives in `vibe-ops-lab/` at the *entelekheia workspace
+  root*, activated only because that root's own `vibeops.config.mjs` declares a `skill-governance` ops and
+  this repository's config cascade reads upward past its own boundary into that file — documented behaviour
+  (`cli/AGENTS.md`, "Configuration"), not a bug, but it means the warning is a workspace convenience, not
+  something this repository ships or a clone outside this workspace would ever see. Grepping this
+  repository's own tree (`cli/packages/gates/`, `cli/packages/ops-agents-md/ops.json`) for `kind-undeclared`,
+  `skill-kind-declared`, `target-state` or `event skill` finds nothing — Track 3's sensor, "beside the
+  existing skill-frontmatter sensor," was never built here. Track 1's decision (body vs. description) was
+  never recorded in this plan's own Decision Log, and [ADR-0001](../adr/0001-skill-taxonomy-target-state-vs-event.md)
+  still says the kind belongs in the `description`, unamended and unsuperseded — the literal criterion this
+  plan opened by measuring as unmet.
+  Re-measured Track 2 directly (not through the external gate): 10 of 11 skills already declare their kind
+  in the body, in two divergent phrasings — eight use "**This is a/an `<kind>` skill**"
+  (`authoring-agents-md`, `authoring-readme`, `close-plan`, `close-task`, `license-setup`, `new-signal`,
+  `new`, `setup`), and two use "**Kind:** `<kind>` — …" (`migrate:21`, `new-migration:18`). Only `new-log`
+  had neither. The external gate's own regex (`vibe-ops-lab/vo-plugin-skill/src/gates/skill-kind-declared/index.ts:26`)
+  does not recognise the "**Kind:**" form for an event skill at all — it matches `target-state` literally,
+  but requires `event` immediately followed by `skill` (or "skill is an event"), which "**Kind:** event —"
+  never satisfies. `new-migration` was not warned about only because line 133 of its own body coincidentally
+  contains the unrelated phrase "target state" (the target state of the migration note being checked, not a
+  declaration of the skill's own kind) — the same class of vacuous-match defect Plan-038 found and fixed in
+  `fragment-parity` three times over, here in a package this plan does not own and cannot fix.
+  Given this, only Track 2's one genuine gap was mechanical and closed-contract enough to fix without
+  deciding anything: `new-log/SKILL.md` gained "**This is an event skill.**" (the majority phrasing, which
+  the external gate's own regex does recognise — verified live: the warning disappeared after the edit).
+  Track 1 (weigh the listing budget, decide body vs. description, amend ADR-0001 with a new superseding
+  ADR since accepted ADRs are immutable) and Track 3 (write a gate inside `cli/packages/gates/`, wire it
+  into `ops-agents-md/ops.json` beside `skill-frontmatter`, write its fixture) are real, unstarted design
+  and implementation work — not something a closure pass does under its own authority. The plan stays
+  `Backlog`.
+  Date / Author: 2026-09-22 / Claude Opus 5.5
+
 ## Outcomes & Retrospective
 
-*Not yet started.*
+*Not yet started — Tracks 1 and 3 remain undone; see the Decision Log entry above.*
 
 ---
 

@@ -16,11 +16,11 @@ vibe-ops-template: plan@3
 
 | Field | Value |
 |---|---|
-| Status | In Progress |
+| Status | Shipped |
 | Created | 2026-08-22 |
 | Author | Danilo Borges |
-| Depends on | [Plan-034](./shipped/034-the-ops-become-data-and-the-governances-feed-them.md) |
-| Related | [RFC-0001](../rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md) |
+| Depends on | [Plan-034](./034-the-ops-become-data-and-the-governances-feed-them.md) |
+| Related | [RFC-0001](../../rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md) |
 
 ---
 
@@ -39,7 +39,7 @@ collection form rather than added to the TS shape and migrated a week later.
 
 > **Two of the three goals below were met by a mechanism this plan then removed.** The classification is
 > the lasting deliverable; the field that consumed it is not, and the boundary it aimed at is delivered by
-> [Plan-037](./shipped/037-the-eleven-fragments-become-gates.md). Read the Decision Log before the goals.
+> [Plan-037](./037-the-eleven-fragments-become-gates.md). Read the Decision Log before the goals.
 
 - Every ops entry and shell fragment classified `portable` or `internal`, with cited evidence.
 - ~~`audience` declared on ops and on entries~~ — built and reverted; Plan-030's inherited open question
@@ -58,7 +58,7 @@ composing surfaces, and the one defect that makes the acceptance count unreadabl
 ### Out of scope
 
 - Retiring shell fragments their ports replaced —
-  [Plan-022](022-retiring-a-shell-fragment-its-port-has-replaced.md), unchanged.
+  [Plan-022](./022-retiring-a-shell-fragment-its-port-has-replaced.md), unchanged.
 - Porting the eleven fragments that have no gate, which Plan-022 also excludes. The classification
   changes the size of that backlog and the finding is recorded here, but the work is a later plan.
 
@@ -68,14 +68,14 @@ composing surfaces, and the one defect that makes the acceptance count unreadabl
   cited evidence, each `internal` verdict put through two independent refutation lenses. Landed
   2026-08-23; the numbers are in Outcomes.
 - [~] **Track 2 — The filter.** Built, measured, and **removed unshipped** on 2026-08-23. The boundary it
-  aimed at is delivered instead by [Plan-037](./shipped/037-the-eleven-fragments-become-gates.md), which carries the
+  aimed at is delivered instead by [Plan-037](./037-the-eleven-fragments-become-gates.md), which carries the
   same distinction in the package boundary rather than in a field. See the Decision Log and Outcomes.
 - [x] **Track 3 — The template path defect.** Landed 2026-08-23. `<template:<type>>` expands to an
   absolute path when the repository holds no copy of its own, and the document store joined it onto the
   target's root, so the file was reported absent at a path that cannot exist. One word — `path.join` to
   `path.resolve` in `core/src/document.ts`. Acceptance met: the fixture reports zero `template-version`
   SKIPs, and `template-version-adr` now does real work there.
-- [ ] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, the file kept.
+- [x] Run `/vibe-ops:close-plan` — retrospective against the goals, the demotion check, the file kept.
 
 ## Success criteria
 
@@ -110,7 +110,7 @@ composing surfaces, and the one defect that makes the acceptance count unreadabl
   Date / Author: 2026-08-23 / Danilo Borges
 
 - Decision: the `audience` field is removed unshipped, and the boundary is delivered by the package
-  boundary instead — [Plan-037](./shipped/037-the-eleven-fragments-become-gates.md).
+  boundary instead — [Plan-037](./037-the-eleven-fragments-become-gates.md).
   Rationale: maintainer challenge, and it held. The field had no consumer: `setup` writes no configuration
   file into a target, the harness template a target runs never set the variable, and no adoption step
   wrote either. So the only way to turn it on was to hand-edit a file this tooling never creates, and the
@@ -172,7 +172,7 @@ target's gate runs never set it. The 15-to-0 was obtained by passing the flag by
 filter, not the behaviour. In every repository that had already adopted, the composition still announced
 seventeen and delivered seven. A boundary that has to be switched on, by a switch nothing turns, is not a
 boundary. The whole field was reverted the same day;
-[Plan-037](./shipped/037-the-eleven-fragments-become-gates.md) carries the same distinction in the package boundary,
+[Plan-037](./037-the-eleven-fragments-become-gates.md) carries the same distinction in the package boundary,
 where a repository that installs no mirror package gets no mirror entries and there is nothing to declare.
 
 **Track 3, 2026-08-23 — kept, because the defect is unrelated to the field.** `<template:<type>>` expands
@@ -183,11 +183,21 @@ records against" over a file that was there — invisible here, five SKIPs in ev
 the one word fails `core/test/document.test.ts` and restores all five SKIPs. On the fixture,
 `template-version-adr` now does real work, warning that its ADR is behind its template.
 
+**Against the goals.** The first — every unit classified with cited evidence — is met and is the lasting
+deliverable: 33 units, portable/internal/contested counts recorded above. The second — `audience` declared
+on ops and entries — was built, then reverted the same day, because nothing consumed the field; the
+classification survives, the switch does not. The third — `fragment-parity` and `ops-self` out of every
+portable composition — was not delivered by this plan; it is carried to and achieved by
+[Plan-037](./037-the-eleven-fragments-become-gates.md), which moves both into a package instead of
+filtering them by field. Both success criteria (no entry/fragment skip on a plugin-less repository, and a
+readable SKIP count) are therefore met in the tree today, but by Plan-037's mechanism, not this plan's own
+Track 2.
+
 ---
 
 ## Related
 
 - Plan-030 Track 6's dossier, closed at the supersession:
   `git show f0ffb6995888ad41171ee142dc5ec4653a57486e:project/tasks/ops-declares-its-audience.md`
-- [Plan-030](./shipped/030-the-type-unit-and-the-compositions-derived-from-it.md) — the origin of the
+- [Plan-030](./030-the-type-unit-and-the-compositions-derived-from-it.md) — the origin of the
   boundary, and the research measurement it rests on.

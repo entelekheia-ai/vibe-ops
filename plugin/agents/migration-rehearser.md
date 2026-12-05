@@ -1,7 +1,7 @@
 ---
 name: migration-rehearser
 description: Use this agent to walk a migration note against a real artifact without editing anything, and report where the walk stalls. Typical triggers include Step 4 of /vibe-ops:new-migration, a note written from a template diff that has never met a file with real content in the section being dropped, and any moment someone is about to declare a migration note finished. See "When to invoke" in the agent body for worked scenarios. Never use it to perform the migration, to edit the note, or to survey a repository — the gap-list job belongs to `governance-auditor`.
-model: inherit
+model: opus
 effort: high
 color: yellow
 tools: ["Read", "Grep", "Glob", "Bash"]

@@ -34,7 +34,7 @@ Taking `check-agents-md.sh`'s per-fragment lines at face value — `ok` as "this
 `SKIP` as "this does not apply here" — and, on that basis, treating a fragment as evidence about the tree
 it ran over: to clear a repository being brought to the baseline, and to judge a fragment against its
 TypeScript port under the parity bar in
-[Plan-022](../plans/022-retiring-a-shell-fragment-its-port-has-replaced.md).
+[Plan-022](../plans/shipped/022-retiring-a-shell-fragment-its-port-has-replaced.md).
 
 ## What happened
 

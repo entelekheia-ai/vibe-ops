@@ -172,8 +172,9 @@ Run from the repository root:
 
 ## Related
 
-- `project/plans/038-concluding-the-fragment-migration-and-the-measurement-that-l.md` — the migration
-  that produced this backlog, and the audit that named it.
+- `project/plans/shipped/038-concluding-the-fragment-migration-and-the-measurement-that-l.md` — the
+  migration that produced this backlog, and the audit that named it. Closed with Track 7's remainder —
+  these same seven fragments — explicitly handed to this plan rather than left unrouted.
 - `project/plans/022-retiring-a-shell-fragment-its-port-has-replaced.md` — the bar every retirement here
   applies.
 - `project/rfc/0001-gates-and-ops-as-the-cli-unit-of-composition.md` — the gate/ops split.
