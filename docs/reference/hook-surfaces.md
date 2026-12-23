@@ -201,12 +201,13 @@ by `"types"` in `plugin.json`; its tests run with `claude plugin test plugin`.
 
 It holds no policy of its own. Its data is the text `check-global` writes: at `Stop` it reads the hook's
 output from the event's result instead of running the gate a second time, and when it needs a run of its
-own (session start, the command, "Run again", a `Stop` whose output did not arrive) it runs
+own (session start, the command, "Check again", a `Stop` whose output did not arrive) it runs
 `vibe-ops hook check-global` with the same payload — so a repository with no `vibeops.config` of its own
 gets no output and the module stays silent there too. The one overlap is the first turn: the reading
 taken at session start may still be running when that turn's `Stop` runs the hook. It does not re-run after each edit, for the
 reasons `check-global` gives for running at `Stop`. Without `vibe-ops` on `PATH` it shows the install
-recipe instead of a status.
+recipe instead of a status. A text with no `N checks, M failed` line is shown as no answer, never as a pass,
+and while a new run is in progress the previous findings stay, marked as previous.
 
 ### A skill's `hooks:` frontmatter — installed while the skill is active
 

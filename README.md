@@ -130,8 +130,13 @@ repository to make this work, and nothing goes stale.
 
 In a repository with a `vibeops.config` of its own, the gate also runs once at the end of every turn, so
 the agent sees what it broke before you do. The result stays on screen: a `vibe-ops` pane groups the
-findings by check, the status line reads `vibe-ops: ok · 5 warnings` or `vibe-ops: 2 failures`, and a
-failing check puts a row above the prompt. `/vibe-ops-status` opens the pane and runs the gate again.
+findings by check, failures first, the status line reads `vibe-ops: ok · 5 warnings` or
+`vibe-ops: 2 failed checks`, and a failing check puts a row above the prompt. `/vibe-ops-status` opens the pane and runs the gate again.
+
+<p align="center">
+  <img src="docs/images/status-pane.gif" width="522" alt="The vibe-ops pane during a simulated session: a click runs the gate, one check fails above two warnings, a click opens every example of a warning, and a second run keeps the previous findings until nothing fails.">
+</p>
+<p align="center"><sub>A simulated session with sample data, drawn from the mod's own code outside Claude Code; the app's fonts and colours differ a little.</sub></p>
 
 ## Requirements
 

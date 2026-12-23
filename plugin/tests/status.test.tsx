@@ -102,8 +102,9 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.start({ cwd: '/repo', surface, isInteractive: true })
     await settle()
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect((await ui.find({ type: 'Text', text: /failure/ }))?.text).toBe('✕ 1 failure')
-    expect((await ui.find({ type: 'Text', text: /^. budget$/ }))?.text).toBe('▸ budget')
+    expect((await ui.find({ type: 'Text', text: /failed check/ }))?.text).toBe('✕ 1 failed check')
+    expect((await ui.find({ type: 'Text', text: /^budget$/ }))?.text).toBe('budget')
+    expect((await ui.find({ type: 'Text', text: /^Failed/ }))?.text).toBe('Failed · 1 check')
     await ui.unmount()
   })
 
@@ -118,7 +119,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.start({ cwd: '/elsewhere', surface, isInteractive: true })
     await settle()
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect((await ui.find({ type: 'Text', text: /Not governed/ }))?.text).toBe('Not governed')
+    expect((await ui.find({ type: 'Text', text: /No gate/ }))?.text).toBe('○ No gate in this repository')
     await ui.unmount()
   })
 
@@ -169,8 +170,7 @@ test('at Stop it reads the hook output it is handed and runs nothing more', asyn
   await settle()
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect((await ui.find({ type: 'Text', text: /failure/ }))?.text).toBe('✕ 1 failure')
-  expect((await ui.find({ type: 'Text', text: /end-of-turn hook/ }))?.text).toContain('end-of-turn hook')
+  expect((await ui.find({ type: 'Text', text: /failed check/ }))?.text).toBe('✕ 1 failed check')
   expect(runs).toBe(1)
   await ui.unmount()
 })
@@ -209,4 +209,104 @@ test('a Stop with no hook output runs the hook, unless the repository is not gov
   await $.classic.Stop({ stop_hook_active: false })
   await settle()
   expect(runs).toBe(3)
+})
+
+// --- What the pane, the band and the note say, by state. ---
+
+function engine(on: any, first: string) {
+  const seen = { text: first, runs: 0, toasts: [] as string[], commands: [] as any[], hold: undefined as Promise<void> | undefined }
+  on('command.register', (_: unknown, e: any) => (seen.commands.push(e), { value: { command: e.name } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.toast', (_: unknown, e: any) => (seen.toasts.push(e.text), { value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
+  on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+  on('session.cwd', () => ({ value: '/repo' }))
+  on('process.run', async () => {
+    seen.runs += 1
+    await seen.hold
+    return { value: { exitCode: 0, stderr: '', isStdoutTruncated: false, isStderrTruncated: false, stdout: JSON.stringify({ hookSpecificOutput: { additionalContext: seen.text } }) } }
+  })
+  return seen
+}
+async function begin($: any) {
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await settle()
+}
+const mount = ($: any, surface = 'terminal', placement = 'dock') => $.ui.mount({ ...PANE, props: { ...PANE.props, placement }, surface })
+const mountBand = ($: any, props = {}) => $.ui.mount({ plugin: 'vibe-ops', component: 'AbovePrompt', props, surface: 'terminal' })
+async function words(ui: any): Promise<string[]> {
+  return [...(await ui.findAll({ type: 'Text' })).map((t: any) => String(t.text ?? '')), ...(await ui.findAll({ type: 'Button' })).map((b: any) => String(b.props?.label ?? ''))]
+}
+
+test('an answer without its summary is not ok: the pane and the band say it could not be read', async ($, on) => {
+  engine(on, 'Hook: vibe-ops check — something else entirely')
+  await begin($)
+  const ui = await mount($)
+  const all = await words(ui)
+  expect(all).toContain('? The gate did not answer')
+  expect(all.some(t => t.includes('Nothing failed'))).toBe(false)
+  await ui.unmount()
+  const band = await mountBand($)
+  expect(await words(band)).toContain('? vibe-ops: The gate did not answer')
+  await band.unmount()
+})
+
+test('while it checks again the previous findings stay, marked as previous, and the failure is not the state', async ($, on) => {
+  const seen = engine(on, FAILURES)
+  await begin($)
+  let free = () => {}
+  seen.hold = new Promise<void>(resolve => (free = resolve))
+  const ui = await mount($)
+  await ui.press({ key: 'again' })
+  await settle()
+  const all = await words(ui)
+  expect(all).toContain('● Checking…')
+  expect(all.some(t => /^before this: \d\d:\d\d · 30 checks, 1 failed/.test(t))).toBe(true)
+  expect(all).toContain('budget')
+  const band = await mountBand($)
+  expect((await words(band)).length).toBe(0)
+  await band.unmount()
+  free()
+  await settle()
+  expect(await words(ui)).toContain('✕ 1 failed check')
+  await ui.unmount()
+})
+
+test('a check that failed and warned is two rows, each opened alone', async ($, on) => {
+  engine(on, [
+    'Hook: vibe-ops check — findings below.',
+    '30 checks, 1 failed',
+    'FAIL  [budget] A.md: over',
+    'FAIL  [budget] B.md: over',
+    'WARN  [budget] C.md: close',
+    'WARN  [budget] D.md: close',
+  ].join('\n'))
+  await begin($)
+  const ui = await mount($)
+  expect((await words(ui)).filter(t => t === 'budget').length).toBe(2)
+  await ui.press({ key: 'group-warn/budget' })
+  const all = await words(ui)
+  expect(all).toContain('D.md: close')
+  expect(all).not.toContain('B.md: over')
+  await ui.unmount()
+})
+
+test('a green run has no band, takes no digit key anywhere, and a survey keeps the band', async ($, on) => {
+  const seen = engine(on, GREEN)
+  await begin($)
+  let band = await mountBand($)
+  expect((await words(band)).length).toBe(0)
+  await band.unmount()
+  expect(await words(await mount($, 'desktop', 'widget'))).toEqual(['✓', 'Nothing failed'])
+  seen.text = FAILURES
+  await $.command.run({ command: 'vibe-ops-status', args: '' } as never)
+  await settle()
+  band = await mountBand($)
+  expect(await words(band)).toEqual(['✕ vibe-ops: 1 failed check', 'budget', 'Open checks', 'Check again'])
+  expect((await band.findAll({ type: 'Button' })).every((b: any) => b.props.hotkey === undefined)).toBe(true)
+  await band.unmount()
+  band = await mountBand($, { hasSurvey: true })
+  expect((await words(band)).length).toBe(0)
+  await band.unmount()
+  expect(seen.commands.every(c => c.immediate === true)).toBe(true)
 })

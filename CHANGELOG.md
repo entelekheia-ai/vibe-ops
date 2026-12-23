@@ -20,9 +20,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `hooks/hooks.json`): a pane and the `/vibe-ops-status` command, a status line entry, a band above the
   prompt when a check fails, and a note under an Edit/Write row whose file has a finding. It reads the
   output of the plugin's own `check-global` Stop hook instead of running the gate again at the end of a
-  turn, and it runs that same hook when it needs a reading of its own (session start, the command, "Run
+  turn, and it runs that same hook when it needs a reading of its own (session start, the command, "Check
   again"; the session-start reading can overlap the first turn's `Stop`) — a repository with no `vibeops.config` of its own
   stays silent, exactly as the hook does. Without `vibe-ops` on `PATH` it shows the install recipe.
+- **The pane puts failures first and claims only what it read.** Failed checks, then warnings, one row per
+  check in the theme's colours, with every example behind a button; a form of its own when minimized. An
+  answer with no summary line reads as *the gate did not answer* instead of `ok`; a run in progress keeps the
+  previous findings and marks them as previous; a check that both failed and warned is two rows. The band's
+  buttons take no digit key, which an empty prompt could press.
 
 ## [0.10.0] — 2026-09-08
 
