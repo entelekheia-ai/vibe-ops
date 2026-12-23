@@ -1,5 +1,15 @@
 # @entelekheia/vibe-ops-module-config
 
+## 0.1.2
+
+### Patch Changes
+
+- a014d06: The README example of `config get` shows the origin as a repository-relative path instead of an absolute path from one machine.
+- Updated dependencies [6fa7014]
+- Updated dependencies [1e961e8]
+- Updated dependencies [f63f349]
+  - @entelekheia/vibe-ops-core@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes
